@@ -2,7 +2,7 @@
 @font-face{font-family:ABeeZee;font-style:italic;src:url(fonts/abeezee-latin-400-italic.woff2) format("woff2")}
 @font-face{font-family:"Asta Sans";font-weight:500;src:url(fonts/asta-sans-500.woff2) format("woff2")}
 /* only holds the glyphs of the intro line */
-@font-face{font-family:"Pretendard Intro";font-weight:500;src:url(fonts/pretendard-500-intro-2.woff2) format("woff2")}
+@font-face{font-family:"Pretendard Intro";font-weight:500;src:url(fonts/pretendard-500-intro-3.woff2) format("woff2")}
 
 :root{
   --black:#020202; --red:#88171f; --blue:#a1bfd7;
