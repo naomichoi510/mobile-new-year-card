@@ -3,13 +3,13 @@
 /* ---------- 문구: [영어 윗줄, 영어 아랫줄, 한글] ---------- */
 const PHRASES = [
   ['Happy', 'New Year', '새해 복 많이 받으세요!'],
-  ['A Year', 'of Luck', '행운 가득한 한 해 되세요!'],
-  ['Have a', 'Lovely Year', '올해도 행복하게 보내길!'],
-  ['To a', 'Brighter Year', '더 밝게 빛나는 한 해 되세요!'],
-  ['GOOD THINGS', 'AHEAD', '올 한 해 좋은 일만 가득하길!'],
+  ['A Year', 'Of Luck', '행운 가득한 한 해 되세요!'],
+  ['Have A', 'Lovely Year', '올해도 행복하게 보내길!'],
+  ['To A', 'Brighter Year', '더 밝게 빛나는 한 해 되세요!'],
+  ['Good Things', 'Ahead', '올 한 해 좋은 일만 가득하길!'],
   ['Let’s', 'Welcome 2027', '새해 복 많이 받으세요!'],
-  ['Here’s to', 'Happiness', '행복한 순간이 더 많아지길!'],
-  ['GOOD VIBES', 'ONLY', '좋은 기운만 가득하길!'],
+  ['Here’s To', 'Happiness', '행복한 순간이 더 많아지길!'],
+  ['Good Vibes', 'Only', '좋은 기운만 가득하길!'],
 ];
 const INTRO_MS = 2000;
 // 다른 앱 안에서 링크가 열렸는지 스스로 알아낸다. 이름을 모르는 앱도 웹뷰 표시로 잡는다
@@ -257,13 +257,16 @@ function reveal(card) {
 const msg = $('.message'), eng = $('.eng'), kor = $('.kor'), msgSheep = $('.message .sheep');
 let current = null, busy = false, pushed = false;
 
+// 어떻게 적든 단어 첫 글자만 대문자, 나머지는 소문자 (Figma message 컴포넌트의 Title case)
+const titleCase = (t) => t.toLowerCase().replace(/(^|\s)\S/g, (s) => s.toUpperCase());
+
 function fillMessage(color) {
   const [a, b, ko] = PHRASES[nextPhrase()];
   const low = Math.random() < 0.5;                  // 글이 위·양이 아래 / 글이 아래·양이 위
   const i = nextMsgSheep(), [w, h] = SHEEP[i];
   msg.className = `face message ${color}${low ? ' low' : ''}`;
   eng.style.fontSize = '40px';
-  eng.replaceChildren(...[a, b].map((t) => Object.assign(document.createElement('span'), { textContent: t + ' ' })));
+  eng.replaceChildren(...[a, b].map((t) => Object.assign(document.createElement('span'), { textContent: titleCase(t) + ' ' })));
   kor.textContent = ko;
   const wide = Math.max(...[...eng.children].map((s) => s.offsetWidth));
   if (wide > 201) eng.style.fontSize = `${40 * 201 / wide}px`;   // 긴 문구만 카드 폭에 맞춰 줄인다

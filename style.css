@@ -52,7 +52,7 @@ body{position:fixed;inset:0;color:#fff;-webkit-user-select:none;user-select:none
 .front .card{position:absolute;transform:none!important;visibility:visible!important}
 .message{padding:22px 24px;display:flex;flex-direction:column;gap:9px;color:var(--black)}
 .message.low{justify-content:flex-end}
-.eng{font:italic 40px/1.175 ABeeZee,sans-serif;text-transform:capitalize}
+.eng{font:italic 40px/1.175 ABeeZee,sans-serif}
 .eng span{display:block;width:max-content}
 .kor{font:500 16px/19px "Asta Sans","Apple SD Gothic Neo","Noto Sans KR",sans-serif;white-space:nowrap}
 .message .sheep{position:absolute}
