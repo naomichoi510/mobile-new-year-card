@@ -361,6 +361,6 @@ field.inert = true;
 const fonts = document.fonts;
 ['italic 40px ABeeZee', '500 16px "Asta Sans"'].forEach((f) => fonts.load(f, 'A가'));
 Promise.race([
-  Promise.all([fonts.load('500 24px "Pretendard Intro"', '카드'), fonts.load('20px ABeeZee', 'Tab')]).catch(() => {}),
+  Promise.all([fonts.load('500 16px "Pretendard Intro"', '카드'), fonts.load('15px ABeeZee', 'Tap')]).catch(() => {}),
   new Promise((r) => setTimeout(r, 1000)),
 ]).then(() => setTimeout(() => { $('#intro').classList.add('done'); field.inert = false; }, INTRO_MS));

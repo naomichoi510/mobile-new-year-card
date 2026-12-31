@@ -2,7 +2,7 @@
 @font-face{font-family:ABeeZee;font-style:italic;src:url(fonts/abeezee-latin-400-italic.woff2) format("woff2")}
 @font-face{font-family:"Asta Sans";font-weight:500;src:url(fonts/asta-sans-500.woff2) format("woff2")}
 /* only holds the glyphs of the intro line */
-@font-face{font-family:"Pretendard Intro";font-weight:500;src:url(fonts/pretendard-500-intro.woff2) format("woff2")}
+@font-face{font-family:"Pretendard Intro";font-weight:500;src:url(fonts/pretendard-500-intro-2.woff2) format("woff2")}
 
 :root{
   --black:#020202; --red:#88171f; --blue:#a1bfd7;
@@ -27,8 +27,8 @@ body{position:fixed;inset:0;color:#fff;-webkit-user-select:none;user-select:none
 #intro.done{opacity:0;visibility:hidden;pointer-events:none}
 .squares{display:flex;gap:calc(11px*var(--m));margin-bottom:calc(19px*var(--m))}
 .squares i{width:calc(62px*var(--m));height:calc(62px*var(--m));border-radius:calc(5px*var(--m))}
-#intro .ko{font:500 calc(24px*var(--m))/calc(29px*var(--m)) "Pretendard Intro",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-#intro .en{margin-top:calc(6px*var(--m));font:calc(20px*var(--m))/calc(24px*var(--m)) ABeeZee,sans-serif;opacity:.8}
+#intro .ko{font:500 calc(16px*var(--m))/calc(19px*var(--m)) "Pretendard Intro",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+#intro .en{margin-top:calc(6px*var(--m));font:calc(15px*var(--m))/calc(18px*var(--m)) ABeeZee,sans-serif;opacity:.8}
 
 /* 02 */
 #field{position:absolute;inset:0;overflow:hidden;overflow:clip;touch-action:none;cursor:grab}
