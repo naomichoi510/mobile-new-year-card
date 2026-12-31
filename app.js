@@ -12,8 +12,12 @@ const PHRASES = [
   ['GOOD VIBES', 'ONLY', '좋은 기운만 가득하길!'],
 ];
 const INTRO_MS = 3000;
-// 카카오톡 안에서 열렸을 때 02 화면 카드를 이만큼 더 작게 (1이면 사파리와 같음)
-const KAKAO_SCALE = /KAKAOTALK/i.test(navigator.userAgent) ? 0.88 : 1;
+// 다른 앱 안에서 링크가 열렸는지 스스로 알아낸다. 이름을 모르는 앱도 웹뷰 표시로 잡는다
+const UA = navigator.userAgent;
+const IN_APP = /KAKAOTALK|Instagram|Barcelona|FBAN|FBAV|FB_IAB|\bLine\/|NAVER\(inapp|DaumApps|Twitter|TikTok|musical_ly|Snapchat|; wv\)/i.test(UA)
+  || (/iPhone|iPod/.test(UA) && !/Safari\//.test(UA));
+// 앱 안에서는 02 화면 카드를 이만큼 더 작게 (1이면 사파리와 같음)
+const APP_SCALE = IN_APP ? 0.88 : 1;
 
 /* ---------- Figma 컴포넌트 치수 ---------- */
 const CW = 249, CH = 262;
@@ -75,8 +79,8 @@ function measure() {
   // 402 x 874이면 둘 다 정확히 1. 카드 판은 Figma 한 화면이 높이까지 다 들어오도록 맞춘다
   const clamp = (v, lo) => Math.min(1.1, Math.max(lo, v));
   const framed = innerWidth >= 600 && innerHeight >= 600;
-  k = clamp(Math.min(vw / 402, vh / 874), framed ? 0.5 : 0.75) * KAKAO_SCALE;
-  m = framed ? k / KAKAO_SCALE : clamp(Math.min(vw / 402, vh / 760), 0.75);
+  k = clamp(Math.min(vw / 402, vh / 874), framed ? 0.5 : 0.75) * APP_SCALE;
+  m = framed ? k / APP_SCALE : clamp(Math.min(vw / 402, vh / 760), 0.75);
   document.documentElement.style.setProperty('--k', k);
   document.documentElement.style.setProperty('--m', m);
 }
