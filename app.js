@@ -50,21 +50,21 @@ const STAMP = [
 // 색은 가까운 카드끼리(반복되는 경계 포함) 같은 색이 붙지 않게 골라 둔 것이라, 바꿀 때 이웃을 확인할 것.
 const WORLD = { w: 1408, h: 1432 };
 const SPOTS = [
-  { x: 8, y: 148, r: 8.74, color: 'red', dotted: false },
-  { x: 322, y: 269, r: -8.75, color: 'blue', dotted: true },
-  { x: 135, y: 564, r: 7.23, color: 'red', dotted: true },
-  { x: 256, y: 883, r: -8.3, color: 'blue', dotted: false },
-  { x: 178, y: 1218, r: 6.4, color: 'red', dotted: true },
-  { x: 984, y: 1322, r: -7.6, color: 'red', dotted: true },
-  { x: 993, y: 267, r: 8.1, color: 'blue', dotted: true },
-  { x: 637, y: 22, r: 5.2, color: 'blue', dotted: false },
-  { x: 571, y: 1148, r: -6.8, color: 'red', dotted: true },
-  { x: 692, y: 328, r: 7.9, color: 'red', dotted: false },
-  { x: 872, y: 940, r: 8.5, color: 'blue', dotted: true },
-  { x: 637, y: 634, r: -8.2, color: 'blue', dotted: false },
-  { x: 1285, y: 1274, r: -5.5, color: 'blue', dotted: false },
-  { x: 1173, y: 966, r: 6.1, color: 'red', dotted: false },
-  { x: 950, y: 634, r: -4.6, color: 'red', dotted: false },
+  { x: 8, y: 148, r: 8.74, color: 'red' },
+  { x: 322, y: 269, r: -8.75, color: 'blue' },
+  { x: 135, y: 564, r: 7.23, color: 'red' },
+  { x: 256, y: 883, r: -8.3, color: 'blue' },
+  { x: 178, y: 1218, r: 6.4, color: 'red' },
+  { x: 984, y: 1322, r: -7.6, color: 'red' },
+  { x: 993, y: 267, r: 8.1, color: 'blue' },
+  { x: 637, y: 22, r: 5.2, color: 'blue' },
+  { x: 571, y: 1148, r: -6.8, color: 'red' },
+  { x: 692, y: 328, r: 7.9, color: 'red' },
+  { x: 872, y: 940, r: 8.5, color: 'blue' },
+  { x: 637, y: 634, r: -8.2, color: 'blue' },
+  { x: 1285, y: 1274, r: -5.5, color: 'blue' },
+  { x: 1173, y: 966, r: 6.1, color: 'red' },
+  { x: 950, y: 634, r: -4.6, color: 'red' },
 ];
 
 // 첫 화면 네 장의 양과 도장은 Figma 02 화면 그대로. x, y는 양은 중심, 도장은 물결까지 포함한 전체의 중심
@@ -176,7 +176,7 @@ function decorate(card) {
 
 function paint(card, si, a, ti, b) {
   const { spot } = card, st = STAMP[ti], [sw, sh] = SHEEP[si];
-  const dots = !spot.dotted ? '' : spot.color === 'red'
+  const dots = spot.color === 'red'
     ? '<svg width="249" height="262" fill="none"><rect x="7" y="8" width="234.47" height="246.71" rx="10" stroke="#a1bfd7" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 10"/></svg>'
     : '<svg width="249" height="262" fill="none"><rect x="9" y="9" width="231.25" height="243.32" rx="10" stroke="#020202" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 10"/></svg>';
   card.el.innerHTML = dots +
