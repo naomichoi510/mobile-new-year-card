@@ -47,24 +47,34 @@ const STAMP = [
 ];
 // 카드 중심 좌표. 앞의 네 장이 Figma 02 화면이고, 이 판이 상하좌우로 끝없이 반복된다.
 // 나머지는 첫 화면(짧은 폰과 앱 안의 넓어진 시야 포함)에 걸치지 않는 자리에 둔다.
-// 색은 가까운 카드끼리(반복되는 경계 포함) 같은 색이 붙지 않게 골라 둔 것이라, 바꿀 때 이웃을 확인할 것.
+// 그 자리의 카드들은 서로 조금씩(카드 넓이의 13%까지) 겹친다. 겹치는 카드는 언제나 다른 색이고
+// 같은 색끼리는 300 이상 떨어져 있으니(반복되는 경계 포함), 바꿀 때 이웃을 확인할 것.
+// 겹치면 아래 줄이 위로 올라오고, 처음 네 장이 가장 위다.
 const WORLD = { w: 1408, h: 1432 };
 const SPOTS = [
   { x: 8, y: 148, r: 8.74, color: 'red' },
   { x: 322, y: 269, r: -8.75, color: 'blue' },
   { x: 135, y: 564, r: 7.23, color: 'red' },
   { x: 256, y: 883, r: -8.3, color: 'blue' },
-  { x: 178, y: 1218, r: 6.4, color: 'red' },
-  { x: 984, y: 1322, r: -7.6, color: 'red' },
-  { x: 993, y: 267, r: 8.1, color: 'blue' },
-  { x: 637, y: 22, r: 5.2, color: 'blue' },
-  { x: 571, y: 1148, r: -6.8, color: 'red' },
-  { x: 692, y: 328, r: 7.9, color: 'red' },
-  { x: 872, y: 940, r: 8.5, color: 'blue' },
-  { x: 637, y: 634, r: -8.2, color: 'blue' },
-  { x: 1285, y: 1274, r: -5.5, color: 'blue' },
-  { x: 1173, y: 966, r: 6.1, color: 'red' },
-  { x: 950, y: 634, r: -4.6, color: 'red' },
+  { x: 634, y: 14, r: -5.2, color: 'red' },
+  { x: 1073, y: 60, r: 8.2, color: 'blue' },
+  { x: 891, y: 210, r: 5.3, color: 'red' },
+  { x: 657, y: 238, r: 6, color: 'blue' },
+  { x: 1152, y: 423, r: -5.8, color: 'red' },
+  { x: 908, y: 460, r: 9.1, color: 'blue' },
+  { x: 663, y: 480, r: 6.2, color: 'red' },
+  { x: 1144, y: 680, r: 9.5, color: 'blue' },
+  { x: 924, y: 715, r: 7.2, color: 'red' },
+  { x: 695, y: 726, r: -5.7, color: 'blue' },
+  { x: 1170, y: 928, r: 6.3, color: 'red' },
+  { x: 957, y: 971, r: -6.6, color: 'blue' },
+  { x: 728, y: 975, r: 6.9, color: 'red' },
+  { x: 449, y: 1155, r: -8.2, color: 'red' },
+  { x: 1249, y: 1171, r: -7.7, color: 'blue' },
+  { x: 56, y: 1199, r: 5.9, color: 'red' },
+  { x: 1033, y: 1268, r: -6.7, color: 'red' },
+  { x: 259, y: 1272, r: -4.8, color: 'blue' },
+  { x: 800, y: 1281, r: 5.9, color: 'blue' },
 ];
 
 // 첫 화면 네 장의 양과 도장은 Figma 02 화면 그대로. x, y는 양은 중심, 도장은 물결까지 포함한 전체의 중심
@@ -100,7 +110,7 @@ const nextPhrase = deck(PHRASES.length), nextMsgSheep = deck(SHEEP.length);
 /* ---------- 02: 카드 판 ---------- */
 let k = 1, m = 1, vw = 0, vh = 0, tw = 0, th = 0;
 let panX = 0, panY = 0;
-let cards = [];
+let cards = [], topZ = SPOTS.length;
 
 function measure() {
   vw = field.clientWidth; vh = field.clientHeight;
@@ -124,6 +134,23 @@ const box = (p) => {
 };
 const outside = (b, l, t, r, bt) => Math.max(0, l - b[0]) + Math.max(0, t - b[1]) + Math.max(0, b[2] - r) + Math.max(0, b[3] - bt);
 const overlap = (a, b, gap) => Math.max(0, Math.min(Math.min(a[2], b[2]) - Math.max(a[0], b[0]) + gap, Math.min(a[3], b[3]) - Math.max(a[1], b[1]) + gap));
+
+// 카드 안의 네모(corners로 만든 네 꼭짓점)에서 위에 겹친 카드에 가려지는 정도. 5 x 5 점 중 몇 개인지 센다
+function covered(card, [a, b, , d]) {
+  const near = (v, n) => v - n * Math.round(v / n);
+  const c = Math.cos(card.spot.r * RAD), s = Math.sin(card.spot.r * RAD);
+  let hit = 0;
+  for (const o of card.over) {
+    const dx = near(o.x - card.x, tw), dy = near(o.y - card.y, th), oc = Math.cos(o.spot.r * RAD), os = Math.sin(o.spot.r * RAD);
+    for (let n = 0; n < 25; n++) {
+      const p = (n % 5) / 4, q = Math.floor(n / 5) / 4;
+      const u = a[0] + (b[0] - a[0]) * p + (d[0] - a[0]) * q - CW / 2, v = a[1] + (b[1] - a[1]) * p + (d[1] - a[1]) * q - CH / 2;
+      const x = u * c - v * s - dx, y = u * s + v * c - dy;
+      if (Math.abs(x * oc + y * os) < CW / 2 + 3 && Math.abs(y * oc - x * os) < CH / 2 + 3) hit++;
+    }
+  }
+  return hit;
+}
 
 /* 양과 도장의 자리를 랜덤으로 뽑는다.
    카드 밖으로 나가거나 서로 겹치는 자리는 버리고, 첫 화면에 걸쳐 있는 카드는
@@ -160,17 +187,18 @@ function decorate(card) {
     const tail = corners(b.x, b.y, st.body / 2, -st.h / 2 + 6, st.w - st.body, st.h - 12, b.r);
     const bs = box(sheep), bb = box(body), bt = box(tail);
     let bad = outside(bs, 13, 13, CW - 13, CH - 13) + outside(bb, 13, 13, CW - 13, CH - 13) + 3 * overlap(bs, bb, 6) + overlap(bs, bt, 0);
-    bad *= 50;                                      // 카드 안에서 겹치지 않는 것이 화면에 보이는 것보다 먼저
+    const hid = card.over.length ? covered(card, sheep) + covered(card, body) : 0;
+    bad = bad * 50 + 200 * hid;                                      // 카드 안에서 겹치지 않는 것이 화면에 보이는 것보다 먼저
     if (onScreen) {
       const s1 = box(toScreen(sheep)), s2 = box(toScreen(body));
       bad += 4 * outside(s1, 5, 5, W - 5, H - 5) + 3 * outside(s2, 5, 5, W - 5, H - 5);
       if (sx < 420) bad += 0.6 * overlap(s1, title, 0) + 0.3 * overlap(s2, title, 0);
     }
     bad += 0.25 * Math.max(0, bt[2] - CW - 45);
-    if (!best || bad < best.bad) best = { bad, a, b, ti, hit: overlap(bs, bb, 0) + overlap(bs, bt, 0) };
+    if (!best || bad < best.bad) best = { bad, a, b, ti, hit: overlap(bs, bb, 0) + overlap(bs, bt, 0), hid };
     if (bad === 0) break;
   }
-  card.hit = best.hit;
+  card.hit = best.hit; card.hid = best.hid;
   paint(card, si, best.a, best.ti, best.b);
 }
 
@@ -200,11 +228,16 @@ function build() {
     const card = { el, spot, first: i || j ? null : FIRST[at], x: spot.x + i * WORLD.w, y: spot.y + j * WORLD.h };
     const p = place(card);                          // 이어진 판에서 실제로 보이는 자리
     card.x = p.x - panX; card.y = p.y - panY;
-    decorate(card);
+    el.style.zIndex = card.z = at < FIRST.length ? SPOTS.length : at;
     el.addEventListener('click', () => { if (!moved) openCard(card); });
     el.addEventListener('focus', () => { if (el.matches(':focus-visible')) reveal(card); });
     layer.append(el);
     cards.push(card);
+  }
+  const far = (v, n) => Math.abs(v - n * Math.round(v / n));
+  for (const c of cards) {
+    c.over = cards.filter((o) => o.z > c.z && far(o.x - c.x, tw) < 350 && far(o.y - c.y, th) < 350);
+    decorate(c);
   }
 }
 const place = (c) => ({ x: mod(c.x + panX + 190, tw) - 190, y: mod(c.y + panY + 190, th) - 190 });
@@ -317,6 +350,7 @@ async function openCard(card) {
   copy.tabIndex = -1; copy.setAttribute('aria-hidden', 'true');
   $('.front').replaceChildren(copy);
   card.el.style.visibility = 'hidden';
+  card.el.style.zIndex = ++topZ;                    // 집어 든 카드는 맨 위에 다시 놓는다
   field.inert = true;
   try { history.pushState({ card: true }, ''); pushed = true; } catch { pushed = false; }
   await play(fromCard(card), atRest());

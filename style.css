@@ -34,6 +34,7 @@ body{position:fixed;inset:0;color:#fff;-webkit-user-select:none;user-select:none
 #field{position:absolute;inset:0;overflow:hidden;overflow:clip;touch-action:none;cursor:grab}
 #field.drag{cursor:grabbing}
 #field h1{position:absolute;left:calc(34px*var(--k));top:calc(41px*var(--k));font:calc(40px*var(--k))/calc(47px*var(--k)) ABeeZee,sans-serif;pointer-events:none}
+#cards{isolation:isolate}
 .card{position:absolute;left:0;top:0;width:249px;height:262px;padding:0;border:0;border-radius:15px;overflow:hidden;cursor:inherit;color:inherit;transform-origin:0 0;will-change:transform;-webkit-touch-callout:none}
 .card:focus-visible{outline:3px solid #fff;outline-offset:4px}
 .card img,.card svg{position:absolute;left:0;top:0;display:block;pointer-events:none;max-width:none}
