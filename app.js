@@ -12,6 +12,8 @@ const PHRASES = [
   ['GOOD VIBES', 'ONLY', '좋은 기운만 가득하길!'],
 ];
 const INTRO_MS = 3000;
+// 카카오톡 안에서 열렸을 때 02 화면 카드를 이만큼 더 작게 (1이면 사파리와 같음)
+const KAKAO_SCALE = /KAKAOTALK/i.test(navigator.userAgent) ? 0.88 : 1;
 
 /* ---------- Figma 컴포넌트 치수 ---------- */
 const CW = 249, CH = 262;
@@ -73,8 +75,8 @@ function measure() {
   // 402 x 874이면 둘 다 정확히 1. 카드 판은 Figma 한 화면이 높이까지 다 들어오도록 맞춘다
   const clamp = (v, lo) => Math.min(1.1, Math.max(lo, v));
   const framed = innerWidth >= 600 && innerHeight >= 600;
-  k = clamp(Math.min(vw / 402, vh / 874), framed ? 0.5 : 0.75);
-  m = framed ? k : clamp(Math.min(vw / 402, vh / 760), 0.75);
+  k = clamp(Math.min(vw / 402, vh / 874), framed ? 0.5 : 0.75) * KAKAO_SCALE;
+  m = framed ? k / KAKAO_SCALE : clamp(Math.min(vw / 402, vh / 760), 0.75);
   document.documentElement.style.setProperty('--k', k);
   document.documentElement.style.setProperty('--m', m);
 }
@@ -300,10 +302,12 @@ measure();
 panX = (vw / k - 402) / 2;                          // Figma 402px 화면을 가운데에 맞춘다
 build();
 draw();
-addEventListener('resize', () => {
+// 인앱 브라우저는 창 크기 이벤트 없이 높이가 바뀌기도 해서 화면 요소를 직접 지켜본다
+new ResizeObserver(() => {
+  if (field.clientWidth === vw && field.clientHeight === vh) return;
   measure(); build(); draw();
   if (current && !busy) { flip.getAnimations().forEach((a) => a.cancel()); flip.style.transform = atRest(); }
-});
+}).observe(field);
 
 field.inert = true;
 const fonts = document.fonts;

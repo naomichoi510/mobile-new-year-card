@@ -4,6 +4,8 @@
 
 - 문구: `app.js` 맨 위 `PHRASES`
 - 첫 화면이 떠 있는 시간: `app.js`의 `INTRO_MS`
+- 카카오톡 안에서의 카드 크기: `app.js`의 `KAKAO_SCALE`
+- `app.js`나 `style.css`를 고치면 `index.html`의 `?v=` 숫자도 올려야 예전 화면이 남지 않습니다
 - 카드 위치와 색: `app.js`의 `SPOTS`
 - 첫 화면 문구를 바꾸면 `fonts/pretendard-500-intro.woff2`에 글자가 없을 수 있으니 폰트도 다시 만들어야 합니다.
 
