@@ -21,7 +21,7 @@ const APP_SCALE = IN_APP ? 0.88 : 1;
 
 /* ---------- 통계 (Google Analytics 4) ----------
    몇 명이 열었고 몇 번 카드를 눌렀는지만 센다. 측정 ID가 비어 있으면 아무것도 불러오거나 보내지 않는다. */
-const GA_ID = '';                                   // G-XXXXXXXXXX
+const GA_ID = 'G-51GGWYK9X6';                       // G-XXXXXXXXXX
 const OPENED_IN = /KAKAOTALK/i.test(UA) ? 'open_in_kakaotalk' : /Instagram/i.test(UA) ? 'open_in_instagram' : IN_APP ? 'open_in_other_app' : 'open_in_browser';
 window.dataLayer = window.dataLayer || [];
 function gtag() { dataLayer.push(arguments); }
