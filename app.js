@@ -110,7 +110,11 @@ function decorate(card) {
   for (let n = 0; n < 400; n++) {
     const ti = n < 200 ? ti0 : Math.floor(Math.random() * STAMP.length);
     const st = STAMP[ti];
-    const a = { x: rand(48, CW - 48), y: rand(44, CH - 44), r: rand(-28, 28), flip: Math.random() < 0.5 };
+    // 양은 네 모서리 중 한 곳. 기울인 양의 끝이 카드 끝에서 13~21px 안쪽에 온다
+    const a = { r: rand(-28, 28), flip: Math.random() < 0.5 };
+    const tilt = box(corners(0, 0, -sw / 2, -sh / 2, sw, sh, a.r));
+    a.x = Math.random() < 0.5 ? rand(13, 21) + tilt[2] : CW - rand(13, 21) - tilt[2];
+    a.y = Math.random() < 0.5 ? rand(13, 21) + tilt[3] : CH - rand(13, 21) - tilt[3];
     const b = { x: rand(50, CW - 50), y: rand(34, CH - 34), r: rand(-15, 15) };
     const sheep = corners(a.x, a.y, -sw / 2, -sh / 2, sw, sh, a.r);
     const body = corners(b.x, b.y, -st.body / 2, -st.h / 2, st.body, st.h, b.r);
