@@ -6,6 +6,7 @@
 - 첫 화면이 떠 있는 시간: `app.js`의 `INTRO_MS`
 - 카카오톡, 인스타그램 등 앱 안에서 열렸을 때의 카드 크기: `app.js`의 `APP_SCALE`
 - `app.js`나 `style.css`를 고치면 `index.html`의 `?v=` 숫자도 올려야 예전 화면이 남지 않습니다
+- 통계: `app.js`의 `STATS`에 GoatCounter 계정 이름을 넣으면 켜집니다. 비어 있으면 아무것도 보내지 않습니다
 - 카드 위치와 색: `app.js`의 `SPOTS`
 - 첫 화면 문구를 바꾸면 `fonts/pretendard-500-intro.woff2`에 글자가 없을 수 있으니 폰트도 다시 만들어야 합니다.
 

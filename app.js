@@ -19,6 +19,26 @@ const IN_APP = /KAKAOTALK|Instagram|Barcelona|FBAN|FBAV|FB_IAB|\bLine\/|NAVER\(i
 // 앱 안에서는 02 화면 카드를 이만큼 더 작게 (1이면 사파리와 같음)
 const APP_SCALE = IN_APP ? 0.88 : 1;
 
+/* ---------- 통계 (GoatCounter) ----------
+   쿠키나 이름 없이 몇 명이 열었고 몇 명이 카드를 눌렀는지만 센다. 계정 이름이 비어 있으면 아무것도 보내지 않는다. */
+const STATS = '';                                   // https://<이 이름>.goatcounter.com
+const APP_NAME = /KAKAOTALK/i.test(UA) ? 'KakaoTalk' : /Instagram/i.test(UA) ? 'Instagram' : IN_APP ? 'Other app' : '';
+const waiting = [];
+function count(v) {
+  if (!STATS || navigator.webdriver) return;
+  if (window.goatcounter?.count) window.goatcounter.count(v); else waiting.push(v);
+}
+if (STATS && !navigator.webdriver) {
+  window.goatcounter = { no_onload: true };
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://gc.zgo.at/count.js';
+  s.dataset.goatcounter = `https://${STATS}.goatcounter.com/count`;
+  s.onload = () => waiting.splice(0).forEach(count);
+  document.head.append(s);
+}
+count({ path: '/', title: '연하장 열어 봄', ...(APP_NAME && { referrer: APP_NAME }) });
+
 /* ---------- Figma 컴포넌트 치수 ---------- */
 const CW = 249, CH = 262;
 const SHEEP = [[71, 59], [71, 60], [63, 47], [67, 53], [71, 55]];
@@ -294,6 +314,8 @@ async function openCard(card) {
   openEl.style.setProperty('--dot', card.spot.color === 'red' ? '#a1bfd7' : '#a32f37');
   openEl.hidden = false;
   fillMessage(card.spot.color);
+  count({ path: 'card-open', title: '카드 눌러 봄', event: true });
+  count({ path: `card-${card.spot.color}`, title: card.spot.color === 'red' ? '빨간 카드' : '파란 카드', event: true });
   const copy = card.el.cloneNode(true);
   copy.tabIndex = -1; copy.setAttribute('aria-hidden', 'true');
   $('.front').replaceChildren(copy);
