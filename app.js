@@ -319,8 +319,8 @@ function fillMessage(color) {
   msgSheep.src = `assets/sheep-${i + 1}.svg`;
   msgSheep.width = w; msgSheep.height = h;
   msgSheep.style.cssText = low
-    ? `left:${187.6 - w / 2}px;top:${55.9 - h / 2}px;transform:rotate(32.43deg)`
-    : `left:24px;top:${234.5 - h}px`;
+    ? `left:${187.6 - w / 2}px;top:${55.9 - h / 2}px;--r:32.43deg`
+    : `left:24px;top:${234.5 - h}px;--r:0deg`;
 }
 const fromCard = (c) => {
   const p = place(c);

@@ -56,4 +56,16 @@ body{position:fixed;inset:0;color:#fff;-webkit-user-select:none;user-select:none
 .eng{font:italic 40px/1.175 ABeeZee,sans-serif}
 .eng span{display:block;width:max-content}
 .kor{font:500 16px/19px "Asta Sans","Apple SD Gothic Neo","Noto Sans KR",sans-serif;white-space:nowrap}
-.message .sheep{position:absolute}
+.message .sheep{position:absolute;transform:rotate(var(--r,0deg));animation:wiggle 1.05s linear infinite}
+/* one sway of 9deg each way with a small hop; --r is the sheep's own tilt */
+@keyframes wiggle{
+  0%,100%{transform:rotate(var(--r,0deg))}
+  12.5%{transform:translateY(-1.15px) rotate(calc(var(--r,0deg) + 6.4deg))}
+  25%{transform:translateY(-2.1px) rotate(calc(var(--r,0deg) + 9deg))}
+  37.5%{transform:translateY(-2.8px) rotate(calc(var(--r,0deg) + 6.4deg))}
+  50%{transform:translateY(-3px) rotate(var(--r,0deg))}
+  62.5%{transform:translateY(-2.8px) rotate(calc(var(--r,0deg) - 6.4deg))}
+  75%{transform:translateY(-2.1px) rotate(calc(var(--r,0deg) - 9deg))}
+  87.5%{transform:translateY(-1.15px) rotate(calc(var(--r,0deg) - 6.4deg))}
+}
+@media (prefers-reduced-motion:reduce){.message .sheep{animation:none}}
