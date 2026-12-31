@@ -28,18 +28,19 @@ const STAMP = [
   { w: 176, h: 77, body: 77 }, { w: 174, h: 66, body: 106 },
 ];
 // 카드 중심 좌표. 앞의 네 장이 Figma 02 화면이고, 이 판이 상하좌우로 끝없이 반복된다.
+// 색은 가까운 카드끼리(반복되는 경계 포함) 같은 색이 붙지 않게 골라 둔 것이라, 바꿀 때 이웃을 확인할 것.
 const WORLD = { w: 1312, h: 1360 };
 const SPOTS = [
   { x: 8, y: 148, r: 8.74, color: 'red', dotted: false },
   { x: 322, y: 269, r: -8.75, color: 'blue', dotted: true },
   { x: 135, y: 564, r: 7.23, color: 'red', dotted: true },
   { x: 256, y: 883, r: -8.3, color: 'blue', dotted: false },
-  { x: 261, y: 1200, r: 6.4, color: 'blue', dotted: true },
+  { x: 261, y: 1200, r: 6.4, color: 'red', dotted: true },
   { x: 918, y: 1259, r: -7.6, color: 'red', dotted: true },
-  { x: 966, y: 249, r: 8.1, color: 'red', dotted: true },
-  { x: 616, y: 1272, r: 5.2, color: 'red', dotted: false },
+  { x: 966, y: 249, r: 8.1, color: 'blue', dotted: true },
+  { x: 616, y: 1272, r: 5.2, color: 'blue', dotted: false },
   { x: 563, y: 964, r: -6.8, color: 'red', dotted: true },
-  { x: 664, y: 220, r: 7.9, color: 'blue', dotted: false },
+  { x: 664, y: 220, r: 7.9, color: 'red', dotted: false },
   { x: 865, y: 917, r: 8.5, color: 'blue', dotted: true },
   { x: 558, y: 656, r: -8.2, color: 'blue', dotted: false },
   { x: 1220, y: 1200, r: -5.5, color: 'blue', dotted: false },
@@ -126,17 +127,19 @@ function decorate(card) {
     const body = corners(b.x, b.y, -st.body / 2, -st.h / 2, st.body, st.h, b.r);
     const tail = corners(b.x, b.y, st.body / 2, -st.h / 2 + 6, st.w - st.body, st.h - 12, b.r);
     const bs = box(sheep), bb = box(body), bt = box(tail);
-    let bad = outside(bs, 13, 13, CW - 13, CH - 13) + outside(bb, 13, 13, CW - 13, CH - 13) + 3 * overlap(bs, bb, 6);
+    let bad = outside(bs, 13, 13, CW - 13, CH - 13) + outside(bb, 13, 13, CW - 13, CH - 13) + 3 * overlap(bs, bb, 6) + overlap(bs, bt, 0);
+    bad *= 50;                                      // 카드 안에서 겹치지 않는 것이 화면에 보이는 것보다 먼저
     if (onScreen) {
       const s1 = box(toScreen(sheep)), s2 = box(toScreen(body));
       bad += 4 * outside(s1, 5, 5, W - 5, H - 5) + 3 * outside(s2, 5, 5, W - 5, H - 5);
       if (sx < 420) bad += 0.6 * overlap(s1, title, 0) + 0.3 * overlap(s2, title, 0);
     }
-    bad += 0.5 * overlap(bs, bt, 0) + 0.25 * Math.max(0, bt[2] - CW - 45);
-    if (!best || bad < best.bad) best = { bad, a, b, ti };
+    bad += 0.25 * Math.max(0, bt[2] - CW - 45);
+    if (!best || bad < best.bad) best = { bad, a, b, ti, hit: overlap(bs, bb, 0) + overlap(bs, bt, 0) };
     if (bad === 0) break;
   }
   const { a, b, ti } = best, st = STAMP[ti];
+  card.hit = best.hit;
   const dots = !spot.dotted ? '' : spot.color === 'red'
     ? '<svg width="249" height="262" fill="none"><rect x="7" y="8" width="234.47" height="246.71" rx="10" stroke="#a1bfd7" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 10"/></svg>'
     : '<svg width="249" height="262" fill="none"><rect x="9" y="9" width="231.25" height="243.32" rx="10" stroke="#020202" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 10"/></svg>';
