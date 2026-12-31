@@ -28,24 +28,33 @@ const STAMP = [
   { w: 176, h: 77, body: 77 }, { w: 174, h: 66, body: 106 },
 ];
 // 카드 중심 좌표. 앞의 네 장이 Figma 02 화면이고, 이 판이 상하좌우로 끝없이 반복된다.
+// 나머지는 첫 화면(짧은 폰과 앱 안의 넓어진 시야 포함)에 걸치지 않는 자리에 둔다.
 // 색은 가까운 카드끼리(반복되는 경계 포함) 같은 색이 붙지 않게 골라 둔 것이라, 바꿀 때 이웃을 확인할 것.
-const WORLD = { w: 1312, h: 1360 };
+const WORLD = { w: 1408, h: 1432 };
 const SPOTS = [
   { x: 8, y: 148, r: 8.74, color: 'red', dotted: false },
   { x: 322, y: 269, r: -8.75, color: 'blue', dotted: true },
   { x: 135, y: 564, r: 7.23, color: 'red', dotted: true },
   { x: 256, y: 883, r: -8.3, color: 'blue', dotted: false },
-  { x: 261, y: 1200, r: 6.4, color: 'red', dotted: true },
-  { x: 918, y: 1259, r: -7.6, color: 'red', dotted: true },
-  { x: 966, y: 249, r: 8.1, color: 'blue', dotted: true },
-  { x: 616, y: 1272, r: 5.2, color: 'blue', dotted: false },
-  { x: 563, y: 964, r: -6.8, color: 'red', dotted: true },
-  { x: 664, y: 220, r: 7.9, color: 'red', dotted: false },
-  { x: 865, y: 917, r: 8.5, color: 'blue', dotted: true },
-  { x: 558, y: 656, r: -8.2, color: 'blue', dotted: false },
-  { x: 1220, y: 1200, r: -5.5, color: 'blue', dotted: false },
-  { x: 1167, y: 892, r: 6.1, color: 'red', dotted: false },
-  { x: 860, y: 603, r: -4.6, color: 'red', dotted: false },
+  { x: 178, y: 1218, r: 6.4, color: 'red', dotted: true },
+  { x: 984, y: 1322, r: -7.6, color: 'red', dotted: true },
+  { x: 993, y: 267, r: 8.1, color: 'blue', dotted: true },
+  { x: 637, y: 22, r: 5.2, color: 'blue', dotted: false },
+  { x: 571, y: 1148, r: -6.8, color: 'red', dotted: true },
+  { x: 692, y: 328, r: 7.9, color: 'red', dotted: false },
+  { x: 872, y: 940, r: 8.5, color: 'blue', dotted: true },
+  { x: 637, y: 634, r: -8.2, color: 'blue', dotted: false },
+  { x: 1285, y: 1274, r: -5.5, color: 'blue', dotted: false },
+  { x: 1173, y: 966, r: 6.1, color: 'red', dotted: false },
+  { x: 950, y: 634, r: -4.6, color: 'red', dotted: false },
+];
+
+// 첫 화면 네 장의 양과 도장은 Figma 02 화면 그대로. x, y는 양은 중심, 도장은 물결까지 포함한 전체의 중심
+const FIRST = [
+  { sheep: { i: 0, x: 195.4, y: 210.5, r: -15.82 }, stamp: { i: 3, x: 112.8, y: 120.4, r: -14.45 } },
+  { sheep: { i: 3, x: 59.9, y: 205.6, r: 37.4 }, stamp: { i: 1, x: 169.7, y: 74.7, r: -10.28 } },
+  { sheep: { i: 2, x: 54.4, y: 46.6, r: -14.89 }, stamp: { i: 0, x: 183.8, y: 164, r: -12.52 } },
+  { sheep: { i: 4, x: 197.5, y: 50.9, r: 8.22, flip: true }, stamp: { i: 2, x: 67.7, y: 79.1, r: 12.62 } },
 ];
 
 const $ = (s) => document.querySelector(s);
@@ -103,6 +112,11 @@ const overlap = (a, b, gap) => Math.max(0, Math.min(Math.min(a[2], b[2]) - Math.
    화면에 보이는 부분 안에서 고른다. 물결 끝은 Figma처럼 카드 끝에서 잘릴 수 있다. */
 function decorate(card) {
   const { spot, x, y } = card;
+  if (card.first) {
+    const { sheep, stamp } = card.first, st = STAMP[stamp.i], d = (st.body - st.w) / 2;
+    paint(card, sheep.i, sheep, stamp.i, { x: stamp.x + d * Math.cos(stamp.r * RAD), y: stamp.y + d * Math.sin(stamp.r * RAD), r: stamp.r });
+    return;
+  }
   const sx = x + panX, sy = y + panY;               // 첫 화면에서의 카드 중심
   const W = vw / k, H = vh / k;
   const onScreen = sx > -110 && sx < W + 110 && sy > -115 && sy < H + 115;
@@ -138,8 +152,12 @@ function decorate(card) {
     if (!best || bad < best.bad) best = { bad, a, b, ti, hit: overlap(bs, bb, 0) + overlap(bs, bt, 0) };
     if (bad === 0) break;
   }
-  const { a, b, ti } = best, st = STAMP[ti];
   card.hit = best.hit;
+  paint(card, si, best.a, best.ti, best.b);
+}
+
+function paint(card, si, a, ti, b) {
+  const { spot } = card, st = STAMP[ti], [sw, sh] = SHEEP[si];
   const dots = !spot.dotted ? '' : spot.color === 'red'
     ? '<svg width="249" height="262" fill="none"><rect x="7" y="8" width="234.47" height="246.71" rx="10" stroke="#a1bfd7" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 10"/></svg>'
     : '<svg width="249" height="262" fill="none"><rect x="9" y="9" width="231.25" height="243.32" rx="10" stroke="#020202" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 10"/></svg>';
@@ -160,7 +178,8 @@ function build() {
     el.type = 'button';
     el.className = `card ${spot.color}`;
     el.setAttribute('aria-label', spot.color === 'red' ? '빨간 카드 열기' : '파란 카드 열기');
-    const card = { el, spot, x: spot.x + i * WORLD.w, y: spot.y + j * WORLD.h };
+    const at = SPOTS.indexOf(spot);
+    const card = { el, spot, first: i || j ? null : FIRST[at], x: spot.x + i * WORLD.w, y: spot.y + j * WORLD.h };
     const p = place(card);                          // 이어진 판에서 실제로 보이는 자리
     card.x = p.x - panX; card.y = p.y - panY;
     decorate(card);
@@ -251,8 +270,8 @@ function fillMessage(color) {
   msgSheep.src = `assets/sheep-${i + 1}.svg`;
   msgSheep.width = w; msgSheep.height = h;
   msgSheep.style.cssText = low
-    ? `left:${187.6 - w / 2}px;top:${55.9 - h / 2}px;transform:rotate(32.43deg) scaleX(-1)`
-    : `left:24px;top:${234.5 - h}px;transform:scaleX(-1)`;
+    ? `left:${187.6 - w / 2}px;top:${55.9 - h / 2}px;transform:rotate(32.43deg)`
+    : `left:24px;top:${234.5 - h}px`;
 }
 const fromCard = (c) => {
   const p = place(c);
