@@ -64,14 +64,19 @@ const nextSheep = deck(SHEEP.length), nextStamp = deck(STAMP.length);
 const nextPhrase = deck(PHRASES.length), nextMsgSheep = deck(SHEEP.length);
 
 /* ---------- 02: 카드 판 ---------- */
-let k = 1, vw = 0, vh = 0, tw = 0, th = 0;
+let k = 1, m = 1, vw = 0, vh = 0, tw = 0, th = 0;
 let panX = 0, panY = 0;
 let cards = [];
 
 function measure() {
   vw = field.clientWidth; vh = field.clientHeight;
-  k = Math.min(1.15, Math.max(0.75, vw / 402));
+  // 402 x 874이면 둘 다 정확히 1. 카드 판은 Figma 한 화면이 높이까지 다 들어오도록 맞춘다
+  const clamp = (v, lo) => Math.min(1.1, Math.max(lo, v));
+  const framed = innerWidth >= 600 && innerHeight >= 600;
+  k = clamp(Math.min(vw / 402, vh / 874), framed ? 0.5 : 0.75);
+  m = framed ? k : clamp(Math.min(vw / 402, vh / 760), 0.75);
   document.documentElement.style.setProperty('--k', k);
+  document.documentElement.style.setProperty('--m', m);
 }
 
 // 회전한 사각형의 네 꼭짓점. (cx, cy)는 회전축, (l, t)-(l+w, t+h)는 회전축 기준 범위
@@ -240,7 +245,7 @@ const fromCard = (c) => {
   const p = place(c);
   return `translate(${p.x * k - vw / 2}px,${p.y * k - vh / 2}px) rotate(${c.spot.r}deg) scale(${k}) rotateY(-180deg)`;
 };
-const atRest = () => `translate(0px,0px) rotate(-4.69deg) scale(${k}) rotateY(0deg)`;
+const atRest = () => `translate(0px,0px) rotate(-4.69deg) scale(${m}) rotateY(0deg)`;
 
 function play(from, to, back) {
   const ms = calm.matches ? 1 : 750, fill = 'both';
