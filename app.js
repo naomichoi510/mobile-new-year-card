@@ -11,7 +11,7 @@ const PHRASES = [
   ['Here’s to', 'Happiness', '행복한 순간이 더 많아지길!'],
   ['GOOD VIBES', 'ONLY', '좋은 기운만 가득하길!'],
 ];
-const INTRO_MS = 3000;
+const INTRO_MS = 2000;
 // 다른 앱 안에서 링크가 열렸는지 스스로 알아낸다. 이름을 모르는 앱도 웹뷰 표시로 잡는다
 const UA = navigator.userAgent;
 const IN_APP = /KAKAOTALK|Instagram|Barcelona|FBAN|FBAV|FB_IAB|\bLine\/|NAVER\(inapp|DaumApps|Twitter|TikTok|musical_ly|Snapchat|; wv\)/i.test(UA)
