@@ -1,0 +1,51 @@
+@font-face{font-family:ABeeZee;src:url(fonts/abeezee-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:ABeeZee;font-style:italic;src:url(fonts/abeezee-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Asta Sans";font-weight:500;src:url(fonts/asta-sans-500.woff2) format("woff2")}
+/* only holds the glyphs of the intro line */
+@font-face{font-family:"Pretendard Intro";font-weight:500;src:url(fonts/pretendard-500-intro.woff2) format("woff2")}
+
+:root{
+  --black:#020202; --red:#88171f; --blue:#a1bfd7;
+  --k:1; /* 1 Figma px, set by app.js from the screen width */
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--black);overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;color:#fff;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+.red{background-color:var(--red)}
+.blue{background-color:var(--blue)}
+
+/* 01 */
+#intro{position:fixed;inset:0;z-index:30;background:var(--black);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .6s,visibility .6s}
+#intro.done{opacity:0;visibility:hidden;pointer-events:none}
+.squares{display:flex;gap:calc(11px*var(--k));margin-bottom:calc(19px*var(--k))}
+.squares i{width:calc(62px*var(--k));height:calc(62px*var(--k));border-radius:calc(5px*var(--k))}
+#intro .ko{font:500 calc(24px*var(--k))/calc(29px*var(--k)) "Pretendard Intro",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+#intro .en{margin-top:calc(6px*var(--k));font:calc(20px*var(--k))/calc(24px*var(--k)) ABeeZee,sans-serif;opacity:.8}
+
+/* 02 */
+#field{position:fixed;inset:0;overflow:hidden;overflow:clip;touch-action:none;cursor:grab}
+#field.drag{cursor:grabbing}
+#field h1{position:absolute;left:calc(34px*var(--k));top:calc(41px*var(--k));font:calc(40px*var(--k))/calc(47px*var(--k)) ABeeZee,sans-serif;pointer-events:none}
+.card{position:absolute;left:0;top:0;width:249px;height:262px;padding:0;border:0;border-radius:15px;overflow:hidden;cursor:inherit;color:inherit;transform-origin:0 0;will-change:transform;-webkit-touch-callout:none}
+.card:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.card img,.card svg{position:absolute;left:0;top:0;display:block;pointer-events:none;max-width:none}
+
+/* 03 */
+#open{position:fixed;inset:0;z-index:20;outline:0;perspective:1400px;overflow:hidden;cursor:pointer}
+.dots{position:absolute;inset:0;background:var(--black);
+  --d:radial-gradient(circle,var(--dot) calc(1.6px*var(--k)),transparent calc(2.2px*var(--k)));
+  background-image:var(--d),var(--d);
+  background-size:calc(56px*var(--k)) calc(110px*var(--k));
+  /* rows 55 apart, every other row shifted by half a column, as in 03-1 / 03-2 */
+  background-position:calc(50% + 28px*var(--k)) calc(-30px*var(--k)),50% calc(25px*var(--k))}
+.flip{position:absolute;left:50%;top:50%;width:249px;height:262px;margin:-131px 0 0 -124.5px;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:15px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{transform:rotateY(180deg)}
+.front .card{position:absolute;transform:none!important;visibility:visible!important}
+.message{padding:22px 24px;display:flex;flex-direction:column;gap:9px;color:var(--black)}
+.message.low{justify-content:flex-end}
+.eng{font:italic 40px/1.175 ABeeZee,sans-serif;text-transform:capitalize}
+.eng span{display:block;width:max-content}
+.kor{font:500 16px/19px "Asta Sans","Apple SD Gothic Neo","Noto Sans KR",sans-serif;white-space:nowrap}
+.message .sheep{position:absolute}
